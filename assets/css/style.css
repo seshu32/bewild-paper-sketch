@@ -575,13 +575,14 @@ h3 { font-weight: 400; font-size: clamp(21px, 1.8vw, 25px); line-height: 1.12; }
   .chapter-head.split { grid-template-columns: 1fr; }
   .chapter-head.split .lead { justify-self: start; }
   .grid--row { grid-auto-columns: calc((100% - 16px) / 2.3); }
-  .hero { aspect-ratio: auto; padding: 30px 30px 0; display: flex; flex-direction: column; }
-  .hero-art { position: relative; order: 9; inset: auto; height: auto; aspect-ratio: 1301 / 819; object-fit: contain; margin: 14px -30px 0; width: calc(100% + 60px); max-width: none; }
-  .hero h1 { font-size: clamp(42px, 10.5cqi, 76px); margin-top: 8px; }
+  /* same composition as desktop: copy in a left column, the artwork behind it on the right, anchored bottom-right */
+  .hero { aspect-ratio: auto; padding: 30px 30px 30cqi; }
+  .hero-art { inset: auto -30px -12px auto; width: calc(100cqi + 60px); height: auto; aspect-ratio: 1301 / 819; object-fit: contain; max-width: none; }
+  .hero h1 { font-size: clamp(32px, 8.6cqi, 60px); max-width: 56%; margin-top: 8px; }
   .hero h1 span { white-space: normal; }
-  .hero .lead { font-size: 18px; max-width: 40ch; margin-top: 16px; }
-  .hero-actions { margin-top: 24px; gap: 18px 24px; }
-  .hero .btn { font-size: 18px; padding: 16px 28px; }
+  .hero .lead { font-size: 16px; max-width: 52%; margin-top: 12px; }
+  .hero-actions { flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 18px; }
+  .hero .btn { font-size: 16px; padding: 12px 18px; }
   .ribbon { margin-top: 0; }
   .signup { grid-template-columns: 1fr; }
 }
@@ -590,8 +591,10 @@ h3 { font-weight: 400; font-size: clamp(21px, 1.8vw, 25px); line-height: 1.12; }
   .page { padding: 0; }
   .sheet { border-radius: 0; }
   .paper { border-radius: 0; }
-  .hero { padding: 24px 20px 0; }
-  .hero-art { margin: 14px -20px 0; width: calc(100% + 40px); }
+  /* phones: the artwork runs larger and off the right edge so the branch sits beside the copy */
+  .hero { padding: 24px 20px 30cqi; }
+  .hero .lead { font-size: 15.5px; }
+  .hero-art { right: -12cqi; width: 138cqi; }
   .origin { min-height: 0; }
   .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid--row { grid-template-columns: none; grid-auto-columns: 64%; }
