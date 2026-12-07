@@ -595,6 +595,9 @@ h3 { font-weight: 400; font-size: clamp(21px, 1.8vw, 25px); line-height: 1.12; }
   .hero { padding: 24px 20px 30cqi; }
   .hero .lead { font-size: 15.5px; }
   .hero-art { right: -12cqi; width: 138cqi; }
+  /* footer artwork: larger and anchored right, so the grass and bird rise beside the Help links instead of a thin strip */
+  .site-footer { padding-bottom: 40cqi; overflow: hidden; }
+  .footer-art { left: auto; right: 0; width: 180cqi; max-width: none; }
   .origin { min-height: 0; }
   .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid--row { grid-template-columns: none; grid-auto-columns: 64%; }
