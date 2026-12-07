@@ -1,0 +1,16 @@
+# Only the pages and assets go into the image
+.git
+.claude
+DESIGN.md
+Dockerfile
+# raw Shopify exports, not loaded by any page
+assets/data/
+# 2 MB+ source PNGs, not used by any page (WebP copies are used instead)
+assets/img/Outer packing.png
+assets/img/Complete box.png
+assets/img/Terracotta Bewild Gift Box Still Life.png
+assets/img/Bewild Forest-Friendly Gift Box (1).png
+assets/img/combo 1.png
+assets/img/combo 2.png
+assets/img/combo 3.png
+assets/img/combo 4.png

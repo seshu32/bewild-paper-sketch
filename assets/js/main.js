@@ -59,12 +59,8 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return [form.email, 'Please check the email address, it looks incomplete.'];
     if (phone && !/^[6-9]\d{9}$/.test(phone)) return [form.phone, 'Please enter a 10-digit Indian mobile number, or leave it empty.'];
     if (!form.consent.checked) return [form.consent, 'Please tick the box to get your 10% off.'];
-    // the same Shopify customer list as the footer signup, tagged so the welcome email can go out
-    const fd = new FormData();
-    fd.append('form_type', 'customer'); fd.append('utf8', '✓');
-    fd.append('contact[email]', email); fd.append('contact[tags]', `newsletter,welcome10${phone ? ',whatsapp' : ''}`);
-    if (phone) fd.append('contact[note]', `WhatsApp: +91${phone}`);
-    fetch(`${STORE}/contact`, { method: 'POST', body: fd, mode: 'no-cors' }).catch(() => {});
+    // emailed to orders@bewild.life (assets/js/forms.js), the same as every other form on the site
+    window.bewildForms?.send(`10% welcome sign-up: ${email}`, { 'Form': '10% welcome offer (popup or basket)', 'Email': email, 'WhatsApp': phone ? `+91${phone}` : '', replyto: email });
     store.set('bewild-welcome', { joined: true, email, at: Date.now() });
     return null;
   }
@@ -85,8 +81,6 @@
       </div>`;
   let offerSeq = 0;
   const SHIP_LINE = `Free shipping above ₹1,000 · Delivered in 7–10 days`;
-  // back-in-stock requests: set this to the form/email service URL that will store them (POST, JSON { email, product, variant })
-  const NOTIFY_ENDPOINT = '';
   const byVariant = new Map();
   PRODUCTS.forEach(p => p.variants.forEach(v => byVariant.set(v.id, { p, v })));
 
@@ -535,7 +529,7 @@
     $$('[data-checkout]').forEach(co => { co.href = cart.checkoutUrl(); });
   });
 
-  // back in stock: keep the request and send it on when NOTIFY_ENDPOINT is set
+  // back in stock: keep the request and email it to orders@bewild.life (assets/js/forms.js)
   document.addEventListener('submit', e => {
     const f = e.target.closest('[data-notify]'); if (!f) return;
     e.preventDefault();
@@ -543,7 +537,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'Please check the email address, it looks incomplete.'; f.classList.add('is-error'); input.focus(); return; }
     const hit = byVariant.get(Number(f.dataset.notify)), req = { email, product: hit ? displayName(hit.p) : '', variant: Number(f.dataset.notify), at: new Date().toISOString() };
     store.set('bewild-notify', [...store.get('bewild-notify', []), req]);
-    if (NOTIFY_ENDPOINT) fetch(NOTIFY_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) }).catch(() => {});
+    window.bewildForms?.send(`Back-in-stock request: ${req.product}`, { 'Form': 'Notify me when back in stock', 'Email': email, 'Product': req.product, 'Variant ID': String(req.variant), replyto: email });
     f.classList.remove('is-error'); f.classList.add('is-done');
     msg.textContent = `Thank you. We will email ${email} as soon as it is back.`;
   });
@@ -744,6 +738,8 @@
       if (paged) {
         const ends = () => dirs.forEach(b => { b.disabled = Number(b.dataset.dir) < 0 ? track.scrollLeft <= 2 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2; });
         track.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
+        // cards are often added after this runs (e.g. the home recipe box): check the ends again when they arrive
+        new MutationObserver(ends).observe(track, { childList: true });
       }
     });
   }
@@ -781,10 +777,10 @@
       img: 'b58951a4-6308-49de-bce8-bd0517d75afc_a67d1cca-0508-4b34-a234-ee7fcfb463a7.png?v=1780048184',
       url: 'peanut-butter-chilli-crisp-noodles', meta: ['10 ingredients', '8 steps'],
       text: 'Hot groundnut oil poured over peanut butter, garlic and chilli oil, then tossed with noodles, edamame and crunchy peppers.' },
-    { title: 'Sprouted Ragi Pancakes', type: 'Gluten-free breakfast', product: 'sprouted-ragi-mix',
-      img: 'WhatsApp_Image_2026-05-29_at_11.33.38_AM_2_c9e887fb-24f8-41dd-b38f-486789a592cc.jpg?v=1780048562',
-      url: 'sprouted-ragi-pancakes-gluten-free-breakfast', meta: ['Prep 5 min', 'Cook 10–12 min', 'Serves 2'],
-      text: 'Sprouted ragi, ripe banana and a pinch of cardamom, cooked golden for two to three minutes a side.' },
+    { title: 'Rosella Infusion', type: 'Cold drink', product: 'rosella-herbal-tea',
+      img: 'WhatsApp_Image_2026-05-29_at_11.21.32_AM_a34bec9c-815e-4666-9802-3eb3bd7d81f2.jpg?v=1780048226',
+      url: 'rosella-tea-cold-beverage', meta: ['6 ingredients', 'Simmer 7–8 min'],
+      text: 'Rosella petals simmered with jaggery and crushed cardamom, strained, chilled and served over ice.' },
     { title: 'Mango Toor Dal', type: 'Everyday dal', product: 'pigeon-pea-toor-dal',
       img: 'mangodal1.webp?v=1780048456',
       url: 'mango-toor-dal-tangy-mango-dal', meta: ['8 ingredients', 'Cook 30 min'],
