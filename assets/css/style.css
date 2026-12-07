@@ -1657,6 +1657,7 @@ button.offer-line:hover { border-color: var(--ink); }
   .gift-row-foot { justify-content: space-between; }
 }
 
-/* form status line (assets/js/forms.js): sending / sent / not sent */
+/* form status line (assets/js/forms.js): sending / sent */
 .form-msg { margin: 10px 0 0; font-size: 0.95rem; line-height: 1.4; color: inherit; }
-.form-msg.is-error { color: var(--accent, #9e3430); }
+/* design preview: says under each success message that nothing was actually sent */
+.preview-note { display: block; margin-top: 4px; font-size: 13px; font-weight: 300; letter-spacing: .02em; opacity: .75; }

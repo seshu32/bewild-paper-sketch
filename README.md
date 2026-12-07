@@ -44,16 +44,16 @@ The site is served by nginx behind a passcode. The container will not start with
 
 ## Forms
 
-All five forms are emailed to **orders@bewild.life** through [Web3Forms](https://web3forms.com):
+This is a design preview, so **no form sends anything anywhere**: not to an email service and not to the live Shopify store. Each form still checks what was typed, then shows its normal success state with the line "Preview only: nothing was sent." This covers:
 
 - the contact page message form
 - the newsletter sign-up in the footer
 - the 10% welcome offer, both in the home page popup and in the basket
 - "Notify me when back in stock" on product pages
 
-To connect them, create a Web3Forms access key for orders@bewild.life and paste it into `WEB3FORMS_KEY` at the top of `assets/js/forms.js`. The key decides where the email goes, and it is safe to keep in page code. Until the key is set, the forms tell visitors they are not connected yet and give the email address instead.
+The 10% offer still adds its discount code to the checkout link, and checkout is the real Shopify store.
 
-No form sends anything to the live Shopify store.
+When the site goes live, sending has to be built properly. Decide with the BI team where submissions should go. The single place to change is `send()` in `assets/js/forms.js`.
 
 ## Fonts
 

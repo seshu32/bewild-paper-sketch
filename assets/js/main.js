@@ -2,6 +2,7 @@
 (() => {
   const PRODUCTS = window.BEWILD_PRODUCTS || [];
   const STORE = 'https://bewild.life';
+  const PREVIEW_NOTE = window.bewildForms?.PREVIEW_NOTE || 'Preview only: nothing was sent.';
   // from bewild.life/policies/shipping-policy: free above ₹1,000 within India, otherwise ₹80–500 by weight; delivered in 7–10 days
   const FREE_SHIP = 1000;
   // 5kg packs are delivered only within Hyderabad (pincodes starting 500)
@@ -59,8 +60,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return [form.email, 'Please check the email address, it looks incomplete.'];
     if (phone && !/^[6-9]\d{9}$/.test(phone)) return [form.phone, 'Please enter a 10-digit Indian mobile number, or leave it empty.'];
     if (!form.consent.checked) return [form.consent, 'Please tick the box to get your 10% off.'];
-    // emailed to orders@bewild.life (assets/js/forms.js), the same as every other form on the site
-    window.bewildForms?.send(`10% welcome sign-up: ${email}`, { 'Form': '10% welcome offer (popup or basket)', 'Email': email, 'WhatsApp': phone ? `+91${phone}` : '', replyto: email });
+    // design preview: nothing is sent anywhere (assets/js/forms.js); the sign-up is only remembered in this browser
     store.set('bewild-welcome', { joined: true, email, at: Date.now() });
     return null;
   }
@@ -396,7 +396,7 @@
             <span class="kicker">You are in</span>
             <h2>Your 10% off is <em>ready.</em></h2>
             <p class="welcome-applied">${icon.check}<span>It is already added to your basket and applied at checkout. <b>Nothing to copy or enter.</b></span></p>
-            <p class="welcome-lead">We have also sent your code (${WELCOME_CODE}) to <b class="welcome-to"></b>, in case you shop from another device.</p>
+            <p class="welcome-lead">We have also sent your code (${WELCOME_CODE}) to <b class="welcome-to"></b>, in case you shop from another device.<span class="preview-note">${PREVIEW_NOTE}</span></p>
             <button type="button" class="btn" data-welcome-close>Start shopping ${icon.arrow}</button>
           </div>
         </div>
@@ -468,7 +468,7 @@
     if (err) { msg.textContent = err[1]; f.classList.add('is-error'); err[0].focus(); return; }
     offerOpen = false;
     cart.render();
-    toast('10% off applied to your basket');
+    toast(`10% off applied to your basket. ${PREVIEW_NOTE}`);
   });
 
   function buildChrome() {
@@ -529,7 +529,7 @@
     $$('[data-checkout]').forEach(co => { co.href = cart.checkoutUrl(); });
   });
 
-  // back in stock: keep the request and email it to orders@bewild.life (assets/js/forms.js)
+  // back in stock: keep the request in this browser only (design preview: nothing is sent, see assets/js/forms.js)
   document.addEventListener('submit', e => {
     const f = e.target.closest('[data-notify]'); if (!f) return;
     e.preventDefault();
@@ -537,9 +537,9 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'Please check the email address, it looks incomplete.'; f.classList.add('is-error'); input.focus(); return; }
     const hit = byVariant.get(Number(f.dataset.notify)), req = { email, product: hit ? displayName(hit.p) : '', variant: Number(f.dataset.notify), at: new Date().toISOString() };
     store.set('bewild-notify', [...store.get('bewild-notify', []), req]);
-    window.bewildForms?.send(`Back-in-stock request: ${req.product}`, { 'Form': 'Notify me when back in stock', 'Email': email, 'Product': req.product, 'Variant ID': String(req.variant), replyto: email });
     f.classList.remove('is-error'); f.classList.add('is-done');
     msg.textContent = `Thank you. We will email ${email} as soon as it is back.`;
+    msg.insertAdjacentHTML('beforeend', `<span class="preview-note">${PREVIEW_NOTE}</span>`);
   });
 
   document.addEventListener('click', e => {
