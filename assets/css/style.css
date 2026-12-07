@@ -5,9 +5,10 @@
    Brand type: ABC Arizona Flare Variable only (300 Light, 400 Regular), labels included.
    ========================================================================== */
 
-/* Brand type: ABC Arizona Flare Variable, served from Beforest's font store (woff2). Weights: 300 Light, 400 Regular. */
-@font-face { font-family: "ABC Arizona Flare Variable"; font-weight: 300; font-style: normal; font-display: swap; src: url("https://isdbyvwocudnlwzghphw.supabase.co/storage/v1/object/public/fonts_beforest_arizona/ABCArizonaFlare-Light.e9c1597c.woff2") format("woff2"); }
-@font-face { font-family: "ABC Arizona Flare Variable"; font-weight: 400; font-style: normal; font-display: swap; src: url("https://isdbyvwocudnlwzghphw.supabase.co/storage/v1/object/public/fonts_beforest_arizona/ABCArizonaFlare-Regular.cbcc518c.woff2") format("woff2"); }
+/* Brand type: ABC Arizona Flare Variable, served from Beforest's font store (woff2). Weights: 300 Light, 400 Regular, 500 Medium. */
+@font-face { font-family: "ABC Arizona Flare Variable"; font-weight: 300; font-style: normal; font-display: swap; src: url("https://supabase.ops.beforest.co/storage/v1/object/public/fonts_beforest_arizona/ABCArizonaFlare-Light.e9c1597c.woff2") format("woff2"); }
+@font-face { font-family: "ABC Arizona Flare Variable"; font-weight: 400; font-style: normal; font-display: swap; src: url("https://supabase.ops.beforest.co/storage/v1/object/public/fonts_beforest_arizona/ABCArizonaFlare-Regular.cbcc518c.woff2") format("woff2"); }
+@font-face { font-family: "ABC Arizona Flare Variable"; font-weight: 500; font-style: normal; font-display: swap; src: url("https://supabase.ops.beforest.co/storage/v1/object/public/fonts_beforest_arizona/ABCArizonaFlare-Medium.7ce0f1db.woff2") format("woff2"); }
 
 :root {
   /* brand guideline: no rounded corners. Only true circles (stamps, round icon buttons, monograms) stay round. */
@@ -1655,3 +1656,7 @@ button.offer-line:hover { border-color: var(--ink); }
 @media (max-width: 480px) {
   .gift-row-foot { justify-content: space-between; }
 }
+
+/* form status line (assets/js/forms.js): sending / sent / not sent */
+.form-msg { margin: 10px 0 0; font-size: 0.95rem; line-height: 1.4; color: inherit; }
+.form-msg.is-error { color: var(--accent, #9e3430); }

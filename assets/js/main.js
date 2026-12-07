@@ -59,12 +59,8 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return [form.email, 'Please check the email address, it looks incomplete.'];
     if (phone && !/^[6-9]\d{9}$/.test(phone)) return [form.phone, 'Please enter a 10-digit Indian mobile number, or leave it empty.'];
     if (!form.consent.checked) return [form.consent, 'Please tick the box to get your 10% off.'];
-    // the same Shopify customer list as the footer signup, tagged so the welcome email can go out
-    const fd = new FormData();
-    fd.append('form_type', 'customer'); fd.append('utf8', '✓');
-    fd.append('contact[email]', email); fd.append('contact[tags]', `newsletter,welcome10${phone ? ',whatsapp' : ''}`);
-    if (phone) fd.append('contact[note]', `WhatsApp: +91${phone}`);
-    fetch(`${STORE}/contact`, { method: 'POST', body: fd, mode: 'no-cors' }).catch(() => {});
+    // emailed to orders@bewild.life (assets/js/forms.js), the same as every other form on the site
+    window.bewildForms?.send(`10% welcome sign-up: ${email}`, { 'Form': 'Basket 10% welcome offer', 'Email': email, 'WhatsApp': phone ? `+91${phone}` : '', replyto: email });
     store.set('bewild-welcome', { joined: true, email, at: Date.now() });
     return null;
   }
@@ -85,8 +81,6 @@
       </div>`;
   let offerSeq = 0;
   const SHIP_LINE = `Free shipping above ₹1,000 · Delivered in 7–10 days`;
-  // back-in-stock requests: set this to the form/email service URL that will store them (POST, JSON { email, product, variant })
-  const NOTIFY_ENDPOINT = '';
   const byVariant = new Map();
   PRODUCTS.forEach(p => p.variants.forEach(v => byVariant.set(v.id, { p, v })));
 
@@ -535,7 +529,7 @@
     $$('[data-checkout]').forEach(co => { co.href = cart.checkoutUrl(); });
   });
 
-  // back in stock: keep the request and send it on when NOTIFY_ENDPOINT is set
+  // back in stock: keep the request and email it to orders@bewild.life (assets/js/forms.js)
   document.addEventListener('submit', e => {
     const f = e.target.closest('[data-notify]'); if (!f) return;
     e.preventDefault();
@@ -543,7 +537,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'Please check the email address, it looks incomplete.'; f.classList.add('is-error'); input.focus(); return; }
     const hit = byVariant.get(Number(f.dataset.notify)), req = { email, product: hit ? displayName(hit.p) : '', variant: Number(f.dataset.notify), at: new Date().toISOString() };
     store.set('bewild-notify', [...store.get('bewild-notify', []), req]);
-    if (NOTIFY_ENDPOINT) fetch(NOTIFY_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) }).catch(() => {});
+    window.bewildForms?.send(`Back-in-stock request: ${req.product}`, { 'Form': 'Notify me when back in stock', 'Email': email, 'Product': req.product, 'Variant ID': String(req.variant), replyto: email });
     f.classList.remove('is-error'); f.classList.add('is-done');
     msg.textContent = `Thank you. We will email ${email} as soon as it is back.`;
   });
