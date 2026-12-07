@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Bewild-design-system
-description: A hand-printed, forest-to-table storefront for Bewild, Beforest's produce brand. Everything sits on one warm cream paper sheet, edge to edge, with deep-red ink type, hand-drawn red woodcut illustrations and a single bright orange reserved for actions. One serif family (ABC Arizona Flare Variable) at only two weights, square corners everywhere, and natural photographs of the real collectives carry the story.
+description: A hand-printed, forest-to-table storefront for Bewild, Beforest's produce brand. Everything sits on one warm cream paper sheet, edge to edge, with deep-red ink type, hand-drawn red woodcut illustrations and a single bright orange reserved for actions. One serif family (ABC Arizona Flare Variable) in Light and Regular, with Medium available, square corners everywhere, and natural photographs of the real collectives carry the story.
 
 colors:
   frame: "#a6342a"          # the search panel border (the sheet and basket drawer no longer have a frame)
@@ -98,8 +98,13 @@ Type is set in **deep-red ink** (`{colors.ink}`), never black. Decoration is **h
 
 ### Font Family
 **ABC Arizona Flare Variable** only, served from Beforest's font store (woff2):
-- 300 Light: `https://isdbyvwocudnlwzghphw.supabase.co/storage/v1/object/public/fonts_beforest_arizona/ABCArizonaFlare-Light.e9c1597c.woff2`
-- 400 Regular: `https://isdbyvwocudnlwzghphw.supabase.co/storage/v1/object/public/fonts_beforest_arizona/ABCArizonaFlare-Regular.cbcc518c.woff2`
+- 300 Light: `https://supabase.ops.beforest.co/storage/v1/object/public/fonts_beforest_arizona/ABCArizonaFlare-Light.e9c1597c.woff2`
+- 400 Regular: `https://supabase.ops.beforest.co/storage/v1/object/public/fonts_beforest_arizona/ABCArizonaFlare-Regular.cbcc518c.woff2`
+- 500 Medium: `https://supabase.ops.beforest.co/storage/v1/object/public/fonts_beforest_arizona/ABCArizonaFlare-Medium.7ce0f1db.woff2`
+
+The `@font-face` rules are at the top of `assets/css/style.css`; every page also preloads Light and Regular in its `<head>`. If the font address changes, update all 15 pages and `style.css`.
+
+Medium is loaded for small headings, as the Beforest brand guide specifies, but no style uses it yet. Browsers download it only once a style does. Light and Regular carry the whole site today.
 
 `font-family: "ABC Arizona Flare Variable", serif;` — labels use the same family (`--font-label`).
 
@@ -269,7 +274,7 @@ Full-width `{component.story-panel}` blocks for moments that matter (Our Promise
 
 ### Don't
 - No rounded corners on cards, buttons, inputs, tags or images.
-- No italics, no bold, no other fonts or weights.
+- No italics, no bold, no other fonts. Weights are 300, 400 and 500 only.
 - No red/duotone overlays on photographs.
 - No orange for decoration, backgrounds or text emphasis.
 - No grid-paper or ruled-line backgrounds, no illustrations in the left/right margins, no brown edges outside the sheet.

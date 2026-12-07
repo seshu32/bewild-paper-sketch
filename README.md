@@ -57,4 +57,4 @@ No form sends anything to the live Shopify store.
 
 ## Fonts
 
-ABC Arizona Flare loads from `https://supabase.ops.beforest.co/storage/v1/object/public/fonts_beforest_arizona/`, in three weights: Light 300, Regular 400 and Medium 500. The `@font-face` rules are at the top of `assets/css/style.css`. Each page also preloads Light and Regular in its `<head>`, so if the font address changes, update all 15 pages and `style.css`.
+ABC Arizona Flare loads from `https://supabase.ops.beforest.co/storage/v1/object/public/fonts_beforest_arizona/`, in three weights: Light 300, Regular 400 and Medium 500. Medium is set up, but no style uses it yet. The `@font-face` rules are at the top of `assets/css/style.css`. Each page also preloads Light and Regular in its `<head>`, so if the font address changes, update all 15 pages and `style.css`.
