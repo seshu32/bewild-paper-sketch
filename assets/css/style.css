@@ -652,7 +652,15 @@ h3 { font-weight: 400; font-size: clamp(21px, 1.8vw, 25px); line-height: 1.12; }
   .press-logos img { height: 22px; }
 }
 
-@media (max-width: 1180px) {
+/* small laptops (901–1180px): keep the desktop order, logo and links on the left, Stay posted on the right.
+   The links take their natural width; Stay posted gets the rest. */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .footer-inner { grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(32px, 4vw, 56px); }
+  .footer-cols { gap: 28px clamp(28px, 3.2vw, 44px); }
+  .footer-inner > .footer-cols { margin-bottom: 0; }
+}
+/* tablets and phones: Stay posted first, then the logo and links */
+@media (max-width: 900px) {
   .footer-inner { grid-template-columns: 1fr; gap: 36px; }
   .footer-inner > .footer-cols { grid-row: 2; margin-bottom: 0; }
   .footer-inner > .signup { grid-column: 1; grid-row: 1; }
