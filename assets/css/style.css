@@ -266,6 +266,39 @@ h3 { font-weight: 400; font-size: clamp(21px, 1.8vw, 25px); line-height: 1.12; }
 .card:hover .card-media .pack { transform: translateY(-8px) rotate(-1.5deg) scale(1.04); filter: drop-shadow(0 26px 20px rgba(70, 30, 10, .22)); }
 .badge { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 6px 11px; border-radius: 0; background: var(--paper-card); color: var(--ink); border: 1.2px solid var(--ink); font: 400 12px/1 var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
 .badge--out { background: var(--ink); color: var(--paper); }
+/* recognition mark: a ribbon hanging from the top edge of the product photo, only on the product that placed.
+   Text and a cup icon: not a copy of any official seal. The roast tag keeps its usual place beside it. */
+.mark { position: absolute; z-index: 3; top: 0; right: 14px; width: 54px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 5px 17px; background: var(--ink); color: var(--paper); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%); }
+.mark svg { flex: none; width: 16px; height: 16px; color: #ffd9c4; }
+.mark b { font: 400 14px/1 var(--font-brand); white-space: nowrap; }
+.mark small { font: 400 7px/1.25 var(--font-label); letter-spacing: .1em; text-transform: uppercase; text-align: center; color: #ffd9c4; }
+.mark--lg { right: 22px; width: 78px; gap: 7px; padding: 13px 7px 24px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 13px), 0 100%); }
+.mark--lg svg { width: 22px; height: 22px; }
+.mark--lg b { font-size: 20px; }
+.mark--lg small { font-size: 9px; }
+/* results under the buy buttons: a cup icon and one row per result */
+.pdp-recog { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; background: var(--paper-card); border: 1.5px solid var(--ink-line); }
+.pdp-recog-icon { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--accent-deep); border: 1.5px solid var(--accent-deep); border-radius: 50%; }
+.pdp-recog-icon svg { width: 22px; height: 22px; }
+.pdp-recog ul { flex: 1; margin: 0; padding: 0; list-style: none; }
+.pdp-recog li { display: flex; flex-direction: column; gap: 3px; }
+.pdp-recog li + li { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--ink-line); }
+.pdp-recog b { font-weight: 400; font-size: 16.5px; line-height: 1.25; color: var(--ink); }
+.pdp-recog small { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); }
+/* "what went into this lot": three plain columns */
+.pdp-why-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border: 1.5px solid var(--ink-line); background: var(--paper-card); }
+.pdp-why-cols li { padding: clamp(20px, 2.4vw, 32px); }
+.pdp-why-cols li + li { border-left: 1.5px solid var(--ink-line); }
+.pdp-why-icon { width: 48px; height: 48px; display: grid; place-items: center; color: var(--accent-deep); border: 1.5px solid var(--accent-deep); border-radius: 50%; }
+.pdp-why-icon svg { width: 26px; height: 26px; }
+.pdp-why-cols h3 { margin: 16px 0 8px; color: var(--ink); }
+.pdp-why-cols p { margin: 0; font-size: 16px; font-weight: 300; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 800px) {
+  .pdp-why-cols { grid-template-columns: 1fr; }
+  .pdp-why-cols li + li { border-left: 0; border-top: 1.5px solid var(--ink-line); }
+}
+/* phones: the card photo is too narrow for the ribbon and the roast tag side by side, so the ribbon stays and the tag steps aside */
+@media (max-width: 600px) { .card-media .mark { right: 8px; width: 46px; padding: 7px 4px 15px; } .card-media .mark b { font-size: 12.5px; } .card-media .mark small { font-size: 6.5px; } .card-media:has(.mark) .badge { display: none; } .mark--lg { width: 64px; right: 14px; } .mark--lg b { font-size: 17px; } .mark--lg small { font-size: 8px; } }
 /* saving tag: small and quiet, same family as the badge, top-right so it never covers the pack */
 .stamp { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 6px 10px; background: var(--paper-card); color: var(--accent-deep);
   border: 1.2px solid var(--accent-deep); font: 400 12px/1 var(--font-label); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }

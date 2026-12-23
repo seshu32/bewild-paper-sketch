@@ -180,6 +180,37 @@
   const isFamilyHead = p => siblings(p)[0] === p;
   const families = list => list.filter(isFamilyHead);
 
+  /* recognition: one entry per product that has placed in a competition. Shown only on that product:
+     a round seal on its photo (cards and product page), a short context panel under the buy buttons,
+     and a three-column band lower on its page. State results as facts: what, where, when. */
+  const AWARDS = {
+    'canephora-coffee-robusta-medium-roast-anaerobic-naturals-200g': {
+      mark: ['Fine Cup 2026', 'Top 5'],
+      results: [
+        ['Top 5 in its category', 'Fine Cup Awards 2026'],
+        ['4th place, brewed by Faiz', 'National Robusta Brewers Skills Championship · Coffee Santhe, 27 Sep 2026'],
+      ],
+      why: {
+        kicker: 'Fine Cup Awards 2026 · Top 5',
+        title: 'What went into <em>this lot</em>',
+        cols: [
+          ['shade', 'Grown in forest shade', 'Grown at the Poomaale Collective in Coorg, under forest shade and in living soil, inside a working forest landscape.'],
+          ['time', '240 hours without oxygen', 'After harvest the cherries ferment for 240 hours in an oxygen-free setting. Natural microbes slowly change the sugars in the fruit.'],
+          ['roast', 'Roasted medium', 'A medium roast keeps the body and lets the fruit show: dried fruits, ripened banana and cocoa in the cup.'],
+        ],
+      },
+    },
+  };
+  const CUP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7M10 18h4"/></svg>';
+  const markHTML = (a, cls = '') => `<span class="mark ${cls}">${CUP}<b>${esc(a.mark[1])}</b><small>${esc(a.mark[0])}</small></span>`;
+  // shelf order inside one category: in stock first, then the product with a recognition, then the usual order
+  const leadFirst = (a, b) => b.available - a.available || !!AWARDS[b.handle] - !!AWARDS[a.handle];
+  const WHY_ICONS = {
+    shade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19c3-5 6-8 10-10"/></svg>',
+    time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    roast: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.5 3.500 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500 0 2 .8 3 2 3 .3-3-1-5.500 1-9z"/></svg>',
+  };
+
   let cardSeq = 0;
   function cardHTML(p, i = 0) {
     const opts = optionsOf(p), multi = opts.length > 1;
@@ -187,6 +218,7 @@
     const isRobusta = p.name.startsWith('Canephora');
     const badge = !p.available
       ? '<span class="badge badge--out">Sold out</span>'
+      : AWARDS[p.handle] ? markHTML(AWARDS[p.handle]) + `<span class="badge">${esc(p.roast)}</span>`
       : isRobusta ? `<span class="badge">${esc(p.roast)}</span>`
       : p.process ? `<span class="badge">${esc(p.process)}</span>` : '';
     const save = p.compare && p.compare > p.price
@@ -758,7 +790,7 @@
     const tabs = $$('#produce-tabs .tab');
     const show = cat => {
       tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.cat === cat)));
-      const list = PRODUCTS.filter(p => p.category === cat).sort((a, b) => b.available - a.available).slice(0, 8);
+      const list = PRODUCTS.filter(p => p.category === cat).sort(leadFirst).slice(0, 8);
       renderGrid(grid, list);
       $('#produce-all').href = `shop.html?cat=${cat}`;
     };
@@ -948,7 +980,7 @@
       stage.className = 'pdp-stage' + (sh.pack ? ' is-pack' : '');
       stage.innerHTML =
         `<img class="shot" src="${sh.src}" alt="${esc(name)}${i ? ', photo ' + i : ''}">` +
-        (!p.available ? '<span class="badge badge--out">Sold out</span>' : '');
+        (!p.available ? '<span class="badge badge--out">Sold out</span>' : AWARDS[p.handle] && sh.pack ? markHTML(AWARDS[p.handle], 'mark--lg') : '');
       $$('button', thumbs).forEach((b, j) => b.setAttribute('aria-selected', String(j === i)));
     };
     /* photo viewer: click the photo to see it large; ‹ × › at the bottom, arrow keys, Esc, swipe */
@@ -1057,6 +1089,7 @@
             </form>`}
         ${v.available && !(localOnly(p) && !HYD_PIN.test(savedPin())) ? `<p class="pdp-pay"><span>${PAY_LINE}</span><span class="pdp-pay-by">${LOCK}Secured by <b>Razorpay</b></span></p>` : ''}
         <p class="pdp-ship">${SHIP_LINE} · <a href="https://bewild.life/policies/shipping-policy" target="_blank" rel="noopener">Shipping &amp; returns</a></p>
+        ${AWARDS[p.handle] ? `<div class="pdp-recog"><span class="pdp-recog-icon">${CUP}</span><ul>${AWARDS[p.handle].results.map(([h, t]) => `<li><b>${esc(h)}</b><small>${esc(t)}</small></li>`).join('')}</ul></div>` : ''}
         ${p.storage ? `<p class="pdp-storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19 13 11"/></svg><span><b>Storage note</b>${esc(p.storage)}</span></p>` : ''}`;
       buy.dispatchEvent(new CustomEvent('pdp:render', { bubbles: true }));
     };
@@ -1196,6 +1229,13 @@
     const recipe = !p.brew.length && RECIPES.find(r => p.handle.startsWith(r.product));
     const recipeCard = recipe ? `<a class="pdp-recipe" href="recipe.html?r=${encodeURIComponent(recipe.url)}"><img src="${RECIPE_IMG + recipe.img}&width=700" alt="">
           <span><span class="kicker">Cook it</span><b>${esc(recipe.title)}</b><small>${esc(recipe.meta.join(' · '))}</small></span></a>` : '';
+    if (AWARDS[p.handle]) {
+      const w = AWARDS[p.handle].why;
+      $('#pdp-story').insertAdjacentHTML('beforebegin', `<section class="chapter pdp-why">
+        <div class="chapter-head"><div><span class="kicker">${esc(w.kicker)}</span><h2>${w.title}</h2></div></div>
+        <ol class="pdp-why-cols">${w.cols.map(([ic, h, t]) => `<li><span class="pdp-why-icon">${WHY_ICONS[ic]}</span><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('')}</ol>
+      </section>`);
+    }
     $('#pdp-story').innerHTML = `
       <div class="chapter-head">
         <div><span class="kicker">The story</span><h2>Shaped by <em>${region ? esc(origin) : 'the land'}</em></h2></div>
@@ -1263,7 +1303,8 @@
         (!state.instock || p.available));
       if (state.sort === 'low') list = [...list].sort((a, b) => a.price - b.price);
       if (state.sort === 'high') list = [...list].sort((a, b) => b.price - a.price);
-      if (state.sort === 'featured') list = [...list].sort((a, b) => b.available - a.available);
+      // in a single category the recognised product leads; under Everything the usual order stays
+      if (state.sort === 'featured') list = [...list].sort(state.cat === 'all' ? (a, b) => b.available - a.available : leadFirst);
       const shown = renderGrid(grid, list);
       $('#result-count').textContent = `${shown} product${shown === 1 ? '' : 's'}`;
       const q = new URLSearchParams();
